@@ -2,7 +2,9 @@
   "name": "keyforge",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -16,37 +18,42 @@
     "test:balance": "tsx scripts/test-balance-profiles.ts",
     "test:progression": "tsx scripts/verify-progression-polish.ts",
     "i18n:audit": "tsx scripts/audit-i18n.ts",
+    "pretest": "prisma generate",
     "test": "tsx scripts/verify-release.ts --unit",
+    "test:e2e": "playwright test",
+    "test:e2e:persistence": "node e2e/after-restart.mjs",
     "verify:release": "tsx scripts/verify-release.ts",
     "audit:audio": "tsx scripts/audit-audio.ts",
     "backend:generate": "prisma generate",
     "backend:build": "prisma generate && tsx scripts/build-backend.ts",
     "backend:start": "node backend/dist/server.mjs",
-    "backend:dev": "tsx watch backend/server.ts",
+    "backend:dev": "tsx watch --env-file-if-exists=.env.local backend/server.ts",
     "db:migrate": "prisma migrate deploy",
     "test:auth": "tsx scripts/verify-backend-auth.ts",
     "db:import": "tsx scripts/import-legacy.ts"
   },
   "dependencies": {
-    "@better-auth/prisma-adapter": "1.7.7",
+    "@better-auth/prisma-adapter": "1.7.31",
     "@fastify/cors": "11.3.1",
     "@fastify/helmet": "13.1.2",
     "@fastify/rate-limit": "11.2.1",
     "@fastify/websocket": "11.3.4",
-    "@prisma/adapter-pg": "7.10.0",
-    "@prisma/client": "7.10.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "bcryptjs": "3.0.3",
-    "better-auth": "1.7.7",
-    "fastify": "5.12.5",
+    "better-auth": "1.7.31",
+    "fastify": "5.12.10",
     "framer-motion": "^13.2.0",
     "lucide-react": "^1.41.0",
-    "next": "16.3.8",
+    "next": "16.5.3",
     "pg": "8.23.1",
+    "prisma": "7.10.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "ws": "8.22.0"
+    "ws": "8.23.4"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/pg": "8.23.1",
@@ -55,16 +62,17 @@
     "@types/ws": "8.18.2",
     "esbuild": "0.28.2",
     "eslint": "^9",
-    "eslint-config-next": "16.3.8",
+    "eslint-config-next": "16.5.3",
     "fake-indexeddb": "6.2.6",
-    "happy-dom": "20.14.6",
-    "prisma": "7.10.0",
+    "happy-dom": "21.0.4",
     "tailwindcss": "^4",
     "tsx": "^4.23.13",
     "typescript": "^5"
   },
   "overrides": {
-    "deepmerge-ts": "8.0.2",
-    "mysql2": "3.24.5"
+    "cross-spawn": "7.1.2",
+    "deepmerge-ts": "8.0.3",
+    "effect": "3.22.6",
+    "mysql2": "3.27.0"
   }
 }
