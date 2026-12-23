@@ -1,5 +1,16 @@
 import { backend } from "./client"
 export interface RealtimeMessage { type: string; [key: string]: unknown }
+/** The server only accepts sockets at /ws, so a bare origin gets the path added. */
+export function realtimeUrl(configured: string | undefined): string | undefined {
+  if (!configured) return undefined
+  try {
+    const url = new URL(configured)
+    if (url.protocol !== "ws:" && url.protocol !== "wss:") return undefined
+    if (url.pathname === "/") url.pathname = "/ws"
+    return url.toString()
+  } catch { return undefined }
+}
+
 /** Every reconnect requests a new one-use ticket and receives a fresh server snapshot. */
 export function subscribeRealtime(onMessage: (message: RealtimeMessage) => void, matchId?: string, status = "in_lobby") {
   let stopped = false
@@ -8,7 +19,7 @@ export function subscribeRealtime(onMessage: (message: RealtimeMessage) => void,
   let delay = 500
   const connect = async () => {
     try {
-      const url = process.env.NEXT_PUBLIC_BACKEND_WS_URL
+      const url = realtimeUrl(process.env.NEXT_PUBLIC_BACKEND_WS_URL)
       if (!url) return
       const { ticket } = await backend<{ ticket: string }>("ws-ticket", {})
       if (stopped) return

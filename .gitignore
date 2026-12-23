@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/test-results/
+/playwright-report/
+/e2e/.state/
 
 # next.js
 /.next/
@@ -35,8 +38,6 @@ yarn-error.log*
 # env files
 .env*
 !.env.example
-!.env.staging.backend.example
-!.env.staging.frontend.example
 .backups/
 *.dump
 *.backup
