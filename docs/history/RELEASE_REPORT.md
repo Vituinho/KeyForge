@@ -98,6 +98,6 @@ Not verified: real signup/email delivery/login/logout/refresh, cross-device clou
 
 ## Soundtrack and configuration
 
-[SOUNDTRACK_MANIFEST.md](SOUNDTRACK_MANIFEST.md) contains the complete 56-character table: actual ID, name, exact filename, intended style, presence and licensing fields. Place assets in `public/audio/bgm/`, complete evidence in `src/lib/audio/battleMusic.ts`, verify actual playback, then enable mappings. No official recordings or third-party character images were added.
+[SOUNDTRACK_MANIFEST.md](../SOUNDTRACK_MANIFEST.md) contains the complete 56-character table: actual ID, name, exact filename, intended style, presence and licensing fields. Place assets in `public/audio/bgm/`, complete evidence in `src/lib/audio/battleMusic.ts`, verify actual playback, then enable mappings. No official recordings or third-party character images were added.
 
 Current environment names, PostgreSQL migrations and service verification steps are in [BACKEND_DEPLOYMENT.md](BACKEND_DEPLOYMENT.md). The original security blockers were addressed locally by the subsequent six security commits and backend migration; actual deployed staging remains unverified. Existing content rights and soundtrack gates above remain applicable.
