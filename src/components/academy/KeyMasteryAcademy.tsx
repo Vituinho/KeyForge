@@ -1,5 +1,6 @@
 "use client"
 
+import { CAPTURE_INPUT_PROPS, useCoarsePointer } from "@/hooks/useSoftKeyboard"
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, BookOpen, Crosshair, Keyboard, Sparkles } from "lucide-react"
@@ -49,7 +50,7 @@ function defer(task: () => void) {
 }
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
-  if (target instanceof HTMLInputElement && target.readOnly && target.dataset.academyCapture === "true") return false
+  if (target instanceof HTMLInputElement && target.dataset.academyCapture === "true") return false
   return !!target.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])")
 }
 function signed(value: number | null, unit = "") {
@@ -420,6 +421,7 @@ const PracticeText = memo(function PracticeText({ chars, inputRef, onFocus, labe
   chars: CharData[]; inputRef: React.RefObject<HTMLInputElement | null>; onFocus: () => void; label: string
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const softKeyboard = useCoarsePointer()
   useLayoutEffect(() => {
     const container = containerRef.current
     const cursor = container?.querySelector<HTMLElement>("[data-current='true']")
@@ -430,7 +432,7 @@ const PracticeText = memo(function PracticeText({ chars, inputRef, onFocus, labe
     }
   }, [chars])
   return <div ref={containerRef} onClick={onFocus} data-academy-drill className="relative h-36 overflow-y-auto rounded-xl border border-emerald-500/20 bg-emerald-950/10 p-4 sm:p-5 cursor-text">
-    <input ref={inputRef} readOnly data-academy-capture="true" aria-label={label} className="absolute opacity-0 w-px h-px" />
+    <input ref={inputRef} readOnly={!softKeyboard} {...CAPTURE_INPUT_PROPS} data-academy-capture="true" aria-label={label} className="absolute opacity-0 w-px h-px" />
     <p className="font-mono text-2xl sm:text-[28px] leading-relaxed tracking-wide whitespace-pre-wrap break-words select-none">{chars.map((char, index) => <PracticeCharacter key={index} data={char} />)}</p>
   </div>
 })

@@ -1,5 +1,6 @@
 "use client"
 
+import { CAPTURE_INPUT_PROPS, useCoarsePointer } from "@/hooks/useSoftKeyboard"
 import { CharData } from "@/types/typing"
 import { memo, useEffect, useRef } from "react"
 import { useI18n } from "@/lib/i18n/i18nContext"
@@ -21,6 +22,8 @@ const STATE_CLASSES: Record<string, string> = {
 export function TypingArea({ chars, inputRef, onFocus, themeColor = "#f97316" }: TypingAreaProps) {
   const { t } = useI18n()
   const containerRef = useRef<HTMLDivElement>(null)
+  // The typing engine owns the input events; this only decides whether the field is editable.
+  const softKeyboard = useCoarsePointer()
 
   // Click anywhere on the typing area → focus the hidden input
   const handleClick = () => {
@@ -45,12 +48,13 @@ export function TypingArea({ chars, inputRef, onFocus, themeColor = "#f97316" }:
       <input
         ref={inputRef}
         className="absolute opacity-0 w-0 h-0 pointer-events-none"
-        readOnly
+        readOnly={!softKeyboard}
+        {...CAPTURE_INPUT_PROPS}
         aria-label={t("battle.typingArea.typingInputAria")}
         tabIndex={0}
       />
 
-      <p className="text-xl sm:text-2xl leading-relaxed font-mono tracking-wide select-none">
+      <p data-testid="typing-text" className="text-xl sm:text-2xl leading-relaxed font-mono tracking-wide select-none">
         {chars.map((charData, i) => (
           <CharSpan
             key={i}

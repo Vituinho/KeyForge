@@ -1,5 +1,6 @@
 "use client"
 
+import { useSoftKeyboard } from "@/hooks/useSoftKeyboard"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { CharData, CharState, KeyError, KeyStat, TypingStats } from "@/types/typing"
 import { calculateWpm, calculateRawWpm } from "@/lib/typing/calculateWpm"
@@ -465,6 +466,8 @@ export function useTypingEngine({
     ]
   )
 
+  const softKeyboard = useSoftKeyboard(inputRef, handleKeyPress)
+
   // Global window keyboard listener to ensure typing works immediately and clicks don't break input
   useEffect(() => {
     if (!enabled) return
@@ -492,7 +495,8 @@ export function useTypingEngine({
       }
 
       // Prevent Space scrolling the page or Backspace navigating back
-      if (e.key === " " || e.key === "Backspace") {
+      // With an editable capture field, cancelling handled keys avoids counting them twice.
+      if (e.key === " " || e.key === "Backspace" || (softKeyboard && e.key.length === 1 && !e.ctrlKey && !e.metaKey)) {
         e.preventDefault()
       }
 
@@ -501,7 +505,7 @@ export function useTypingEngine({
 
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [enabled, handleKeyPress])
+  }, [enabled, handleKeyPress, softKeyboard])
 
   // Reset engine: keepCumulative=true preserves battle/session history, false resets everything
   const reset = useCallback(
