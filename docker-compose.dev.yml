@@ -1,0 +1,6 @@
+# Development override: publishes PostgreSQL to this computer only, so the app can run outside Docker.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db
+services:
+  db:
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"

@@ -100,3 +100,8 @@ test("ignored keys and empty Backspace do not create attempts; accents use NFC",
   assert.equal(state.correctChars, 1)
   assert.equal(state.completed, true)
 })
+
+test("ignores the space typed between two words", () => {
+  const start = createArenaTypingState()
+  assert.equal(applyArenaTypingKey(start, "kunai", " "), start)
+})

@@ -1,6 +1,7 @@
 "use client"
 
-import React, { useState, useEffect, useRef, useMemo, useCallback } from "react"
+import { CAPTURE_INPUT_PROPS, useSoftKeyboard } from "@/hooks/useSoftKeyboard"
+import React, { useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect } from "react"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import {
@@ -148,11 +149,13 @@ export function MultiplayerArena({
     : Boolean(currentMatch.player_1_id?.startsWith("shadow_"))
 
   const [arenaUsernames, setArenaUsernames] = useState<Record<string, string>>({})
+  const [arenaLevels, setArenaLevels] = useState<Record<string, number>>({})
   const { id: matchId, player_1_id: player1Id, player_2_id: player2Id } = currentMatch
   useEffect(() => {
     let active = true
-    void loadArenaUsernames({ id: matchId, player_1_id: player1Id, player_2_id: player2Id }).then(names => {
-      if (active) setArenaUsernames(names)
+    const levels: Record<string, number> = {}
+    void loadArenaUsernames({ id: matchId, player_1_id: player1Id, player_2_id: player2Id }, levels).then(names => {
+      if (active) { setArenaUsernames(names); setArenaLevels(levels) }
     })
     return () => { active = false }
   }, [matchId, player1Id, player2Id, user?.id])
@@ -162,6 +165,12 @@ export function MultiplayerArena({
     localPractice && isP1 ? (user?.username || player.username) : t("multiplayerArena.hostShinobi"))
   const p2Name = arenaPlayerName(player2Id, arenaUsernames,
     localPractice && !isP1 ? (user?.username || player.username) : t("multiplayerArena.rivalShinobi"))
+
+  // Each side shows its own level; unknown opponents (bots) show only their keyboard.
+  const levelLabel = (id: string | null, isMine: boolean) => {
+    const level = (id ? arenaLevels[id] : undefined) ?? (isMine ? player.level : undefined)
+    return level === undefined ? "" : `Lv. ${level} • `
+  }
 
   // Match timer for pure WPM calculation
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
@@ -447,18 +456,23 @@ export function MultiplayerArena({
   const [rewardSummary,setRewardSummary]=useState<MultiplayerRewardSummary|null>(null)
   const [rewardFailed,setRewardFailed]=useState(false)
   const [rewardRetry,setRewardRetry]=useState(0)
+  // Claim once per finished match; later snapshots of the same match must not repeat the request.
+  const finishedRef=useRef({currentMatch,liveWpm,liveAccuracy,maxCombo})
+  useLayoutEffect(()=>{finishedRef.current={currentMatch,liveWpm,liveAccuracy,maxCombo}})
   useEffect(()=>{
     if(!isFinished) return
     let active=true
     const claim=async()=>{
-      const summary=currentMatch.id.startsWith('match_')
+      const {currentMatch,liveWpm,liveAccuracy,maxCombo}=finishedRef.current
+      const local=currentMatch.id.startsWith('match_')
+      const summary=local
         ? processMultiplayerRewards(currentMatch,currentUserId,liveWpm,liveAccuracy,maxCombo)
         : (await requestProgression<{summary:MultiplayerRewardSummary|null}>({action:'pvp',matchId:currentMatch.id})).summary
-      if(active) {setRewardSummary(summary);setRewardFailed(false);if(summary&&!currentMatch.id.startsWith('match_')) await cacheVerifiedReward(summary.updatedProfile)}
+      if(active) {setRewardSummary(summary);setRewardFailed(false);if(summary&&!local) await cacheVerifiedReward(summary.updatedProfile)}
     }
     void claim().catch(()=>{if(active) setRewardFailed(true)})
     return()=>{active=false}
-  },[isFinished,currentMatch,currentUserId,liveWpm,liveAccuracy,maxCombo,rewardRetry])
+  },[isFinished,currentMatch.id,currentUserId,rewardRetry])
   useEffect(()=>{
     if(currentMatch.id.startsWith('match_') || !['playing','countdown'].includes(currentMatch.status)) return
     const beat=()=>{void backend('matches',{action:'heartbeat',matchId:currentMatch.id}).then(()=>{},()=>{})}
@@ -475,6 +489,10 @@ export function MultiplayerArena({
     const key = e.key
     if (key !== "Backspace" && Array.from(key).length !== 1) return
     e.preventDefault()
+    applyTypedKey(key)
+  }
+
+  const applyTypedKey = (key: string) => {
     if (currentMatch.status !== "playing") return
 
     const currentWord = words[wordIndexRef.current] || ""
@@ -530,6 +548,8 @@ export function MultiplayerArena({
   }
 
   // Handle Forfeit
+  const softKeyboard = useSoftKeyboard(inputRef, applyTypedKey)
+
   const handleForfeit = async () => {
     if (isForfeitingRef.current) return
     isForfeitingRef.current = true
@@ -615,7 +635,7 @@ export function MultiplayerArena({
                     </span>
                     <div className="flex items-center gap-1.5 mt-0.5">
                       <span className="text-[10px] font-mono text-orange-400 font-bold">
-                        Lv. {player.level} • {p1Skin.name}
+                        {levelLabel(player1Id, isP1)}{p1Skin.name}
                       </span>
                       <span
                         className={`text-[8px] font-mono font-bold px-1.5 py-0.5 rounded border uppercase leading-none ${
@@ -704,7 +724,7 @@ export function MultiplayerArena({
                         {RARITY_DETAILS[p2Skin.rarity].name[locale === "pt-BR" ? "pt-BR" : "en"]}
                       </span>
                       <span className="text-[10px] font-mono text-blue-400 font-bold">
-                        {p2Skin.name}
+                        {levelLabel(player2Id, !isP1)}{p2Skin.name}
                       </span>
                     </div>
                   </div>
@@ -875,7 +895,7 @@ export function MultiplayerArena({
               {t("multiplayerArena.targetWordNum", { num: myWordIndex + 1 })}
             </span>
 
-            <div className="text-3xl sm:text-5xl font-black font-mono tracking-wider flex justify-center items-center gap-0.5 sm:gap-1 flex-wrap break-all">
+            <div data-testid="arena-word" className="text-3xl sm:text-5xl font-black font-mono tracking-wider flex justify-center items-center gap-0.5 sm:gap-1 flex-wrap break-all">
               {Array.from(currentWord).map((char, idx) => {
                 const typedChar = typing.typed[idx]
                 let colorClass = "text-white/30"
@@ -908,8 +928,8 @@ export function MultiplayerArena({
           <input
             ref={inputRef}
             type="text"
-            value={typing.typed.join("")}
-            readOnly
+            readOnly={!softKeyboard}
+            {...CAPTURE_INPUT_PROPS}
             onKeyDown={handleTypingKey}
             disabled={isFinished}
             autoFocus

@@ -1,126 +1,115 @@
-# KeyForge ⚔️ — Anime Typing Battle Arena & Academy
+# ⚔️ KeyForge — Typing, Training & Battles
 
-> A high-octane, anime-inspired competitive typing game built with Next.js, React 19, TypeScript, Tailwind CSS, Fastify, Better Auth, WebSocket, Prisma, and PostgreSQL.
+[![CI](https://github.com/Vituinho/KeyForge/actions/workflows/ci.yml/badge.svg)](https://github.com/Vituinho/KeyForge/actions/workflows/ci.yml)
 
-KeyForge turns touch typing into an adrenaline-fueled combat sport. Master keystrokes, charge your attack energy, trigger devastating jutsu ultimates, unlock rare keyboard skins, and clash in synchronized 1v1 PvP anime battles.
+KeyForge turns touch typing into a game. Type to attack in an anime-inspired campaign, drill your weak
+keys, learn the keyboard in the Academy and duel other players in real time.
 
----
+Everything runs on your own computer: web app, API/WebSocket server and PostgreSQL. No account with any
+hosting provider, no paid service and no e-mail server is needed.
 
-## 🚀 Key Features
+**Português:** instale o Docker, clone o repositório, rode o script de configuração e
+`docker compose up --build`. Depois abra <http://localhost:3000>. O jogo está disponível em português.
 
-### ⚔️ KeyForge v3.0: Multiplayer Arena (1v1 PvP)
-- **Authoritative Combat Engine**: The server is the sole authority for HP, damage calculations, word verification, and rewards. Clients never self-report damage or winner declarations.
-- **Attack Energy System**: Every completed word charges the Attack Energy gauge (+25 base, +5 on ≥98% accuracy, +5 on ≥10 combo). At 100%, an authoritative attack launches automatically with dynamic damage scaling ($70 \times \text{comboMultiplier} \times \text{accuracyRatio}$).
-- **Combo Multipliers**: Consecutive error-free words build combo streaks from 1.0x up to 2.5x damage multiplier. Typos reset the combo and trigger a 0.5s chakra recoil.
-- **Ultimate Jutsus**: Each completed word builds ultimate charge (+5%). At 100%, activate your secret technique (`[Tab]` or click) for an anime cut-in and 160 direct damage.
-- **Deterministic Word Synchronization**: Uses Mulberry32 PRNG seed synchronization to guarantee 100% fair, identical word sequences for both competitors without network race conditions.
-- **Anime Battle Atmosphere**:
-  - Dynamic Jutsu Clash beam at the center of the arena reflecting battle pressure.
-  - Battle Auras (Cyan, Orange, Emerald, Crimson, Gold, Void Purple) responding to combo streaks.
-  - Screen shake and impact hitsparks on strikes.
-  - Low-health danger auras and heart-throb alarm (<25% HP).
-- **Matchmaking Modes**:
-  - **Quick Match**: Automatic matchmaking queue with balanced Shadow Shinobi fallback if no human opponent joins within 10 seconds.
-  - **Private Battle Rooms**: 6-character room codes (`KF-XXXX`) with 1-click clipboard sharing and WhatsApp invitations.
-- **Disconnect & Forfeit Grace Period**: 15-second reconnection grace period before an opponent can claim a disconnect forfeit.
-- **Anti-Cheat & Rate Limiting**: Monotonic word index progression, deterministic seed validation, and inhuman WPM rate clamps (max 260 WPM).
-- **Anti-Farming Economy**: Matches lasting under 5 seconds or with fewer than 3 completed words award 0 XP and 0 crates. Private match duels never drop crates to prevent collusion farming.
-- **Post-Match Combat Analysis**: Complete battle telemetry breakdown including WPM, accuracy, max combo, damage dealt, weak keys heatmap, and direct Touch Typing Academy training CTAs.
+## Quick start
 
-### ⌨️ KeyForge v2.4: Visual Keyboards & Skin Economy
-- **Dual Layout Support**: Full support for PT-BR ABNT2 (`ç`, accent dead keys) and EN ANSI.
-- **35 Unique Anime Keyboard Skins**: 7 distinct rarity tiers (Common, Uncommon, Rare, Epic, Legendary, Mythic, Secret) across Forge, Shinobi, Cosmic, Cursed, Pirate, Shadow, and Cyber collections.
-- **PvP Skin Showcase**: Display equipped keyboard skins during PvP battles with rarity border glow, animated keycaps, and opponent inspection toggle.
-- **Loot Crates & Forge Shards**: Basic, Shinobi, Elite, and Celestial Mythic crates with 3-phase unboxing animations and duplicate salvage into Forge Shards.
+You need [Docker Desktop](https://docs.docker.com/get-docker/) (Windows, macOS) or Docker Engine with the
+Compose plugin (Linux), and Git. Node.js is **not** required to play.
 
-### 🥋 Solo Modes & Touch Typing Academy
-- **Anime World: Naruto Tale**: Story campaign across shinobi ranks, facing rogue ninjas with progressive typing difficulty.
-- **Touch Typing Academy**: Interactive finger placement guides, posture drills, and home row lessons.
-- **Targeted Weak Key Training**: Real-time error telemetry automatically curates custom exercises targeting your specific error keys.
-- **Comprehensive Statistics**: Detailed heatmaps, historical progression graphs, and attribute radars.
-
----
-
-## 🛠️ Tech Stack
-
-- **Framework**: [Next.js 16.3.8](https://nextjs.org/) (App Router, Turbopack)
-- **UI Library**: [React 19](https://react.dev/)
-- **Language**: [TypeScript 5](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS 4](https://tailwindcss.com/)
-- **Animation**: [Framer Motion](https://www.framer.com/motion/)
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **Backend / Database**: Node.js + Fastify on Railway, PostgreSQL + Prisma, Better Auth sessions, authenticated WebSocket.
-- **Internationalization**: Native i18n with full parity between English (`en`) and Portuguese (`pt-BR`)
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 24 and PostgreSQL 18 for local database tests
-- npm / pnpm / yarn
-
-### Installation
-
-1. Clone the repository:
 ```bash
 git clone https://github.com/Vituinho/KeyForge.git
 cd KeyForge
 ```
 
-2. Install dependencies:
-```bash
-npm install
+Create your local configuration (once):
+
+```powershell
+# Windows PowerShell
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 ```
 
-3. Copy `.env.example` to your local environment and follow [backend setup](docs/BACKEND_DEPLOYMENT.md). Start the backend with its environment loaded, then start the frontend. Guest play remains available without a backend.
-
-4. Run the development server:
 ```bash
-npm run dev
-```
-Open [http://localhost:3000](http://localhost:3000) with your browser.
-
----
-
-## 🧪 Testing & Verification
-
-KeyForge includes automated verification suites for security, PostgreSQL transactions, and PvP battle simulation:
-
-```bash
-# Run ESLint validation
-npm run lint
-
-# Run Multiplayer Security Invariant Audit (10 Invariants)
-npm run test:security
-
-# Run Autonomous 1v1 PvP Battle Simulation (Quick & Private Duels)
-npm run test:battle
-
-# Run Next.js Production Build
-npm run build
+# Linux and macOS
+sh scripts/setup.sh
 ```
 
----
+Start everything:
 
-## 📜 Database and security
+```bash
+docker compose up --build
+```
 
-Prisma migrations live in `backend/prisma/migrations`. Browser clients have no database credentials or direct database access. Authenticated backend services validate typing evidence and match membership before committing progression and inventory in idempotent PostgreSQL transactions.
+The first build downloads dependencies and can take several minutes. When the services are ready, open
+<http://localhost:3000>. Use `localhost`, not `127.0.0.1`: the server only accepts that exact address.
 
-See [deployment and migration instructions](docs/BACKEND_DEPLOYMENT.md), [security boundaries](docs/SECURITY_HARDENING.md) and the [migration report](docs/BACKEND_MIGRATION_REPORT.md).
+## Playing
 
-The [first staging procedure](docs/STAGING_DEPLOYMENT.md) covers isolated Railway/Vercel setup, backups and rollback. Actual services remain unverified until the [two-account evidence checklist](docs/STAGING_VERIFICATION.md) is completed.
+| Mode | Account needed | Where progress is kept |
+| --- | --- | --- |
+| Campaign battles (56 opponents in 7 worlds) | No | Browser, or your account |
+| Training: weak keys, free practice, speed test | No | Browser, or your account |
+| Academy: key-by-key mastery and lessons | No | Browser (lesson XP also on your account) |
+| Keyboard Locker: 35 cosmetic skins and crates | No | Browser, or your account |
+| PvP: quick match and private rooms | Yes | Server |
 
-## 🌐 Localization
+Create an account at <http://localhost:3000/register>. Any e-mail-shaped address works locally; nothing
+is sent.
 
-KeyForge provides 100% synchronized bilingual localization:
-- **Português (Brasil)** (`pt-BR`)
-- **English** (`en`)
+**Try PvP on one computer.** Open a normal window and a private/incognito window and sign in with two
+different accounts. In one, open *PvP → Create Room*; in the other, enter the room code and *Join Room*.
+Both press *Ready Up*. You can create two demo accounts with:
 
-Toggle languages seamlessly from the top navigation bar or user settings.
+```bash
+docker compose --profile demo run --rm seed
+```
 
----
+They are `demo.naruto@example.com` and `demo.sasuke@example.com`; the password is `DEMO_PASSWORD` in your
+`.env` file.
 
-## 📄 License
+If nobody else is waiting, *Quick Match* gives you a practice opponent after five seconds.
 
-This project is open source and available under the [MIT License](LICENSE).
+## Everyday commands
+
+| Task | Command |
+| --- | --- |
+| Start in the background | `docker compose up -d` |
+| Stop (data is kept) | `docker compose down` |
+| Restart | `docker compose restart` |
+| Logs | `docker compose logs -f` |
+| Update to a newer version | `git pull` then `docker compose up --build -d` |
+| **Delete all data** | `docker compose down -v` |
+
+Accounts and progress live in the Docker volume `keyforge_pgdata`. Keep your `.env`: the database was
+created with the passwords in it.
+
+Backups, port conflicts and other problems: [docs/INSTALLATION.md](docs/INSTALLATION.md).
+
+## Documentation
+
+- [Installation and troubleshooting](docs/INSTALLATION.md)
+- [Configuration](docs/CONFIGURATION.md)
+- [Development and testing](docs/DEVELOPMENT.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [API and WebSocket protocol](docs/API.md)
+- [Database and migrations](docs/DATABASE.md)
+- [Running it for other people (HTTPS)](docs/PRODUCTION.md)
+- [Contributing](CONTRIBUTING.md)
+
+## Known limits
+
+- **No password recovery or e-mail confirmation.** KeyForge sends no e-mail. A forgotten password can
+  only be reset by whoever runs the database.
+- **One computer out of the box.** Playing from other devices requires HTTPS; see
+  [docs/PRODUCTION.md](docs/PRODUCTION.md).
+- **One API instance.** Online presence and match broadcasts are held in memory.
+- **Spotify links** on the Soundtracks page open an external site and are optional. Battle music is
+  bundled and original.
+
+## License and credits
+
+The code is released under the [MIT License](LICENSE). The bundled battle music is original and has its
+own [redistribution notice](public/audio/bgm/original/LICENSE.txt).
+
+KeyForge is a fan-made, non-official project. Anime series and character names mentioned in the game are
+trademarks or property of their respective owners, who do not endorse or sponsor it. The MIT license
+grants no rights over those names.

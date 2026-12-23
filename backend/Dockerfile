@@ -1,19 +1,27 @@
-FROM node:24-bookworm-slim AS build
+# Build context is the repository root.
+# One image serves the API/WebSocket server and the one-shot database jobs.
+FROM node:24-bookworm-slim AS base
 WORKDIR /app
-COPY package*.json ./
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+
+FROM base AS build
+COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 RUN npm run backend:build
-RUN npm prune --omit=dev
 
-FROM node:24-bookworm-slim
-ENV NODE_ENV=production
-WORKDIR /app
-COPY --from=build /app/package*.json ./
-COPY --from=build /app/node_modules ./node_modules
+FROM base AS production-dependencies
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+
+FROM base AS runtime
+ENV NODE_ENV=production PRISMA_HIDE_UPDATE_MESSAGE=1 CHECKPOINT_DISABLE=1
+COPY --from=production-dependencies /app/package.json ./
+COPY --from=production-dependencies /app/node_modules ./node_modules
 COPY --from=build /app/backend/dist ./backend/dist
-COPY --from=build /app/backend/prisma ./backend/prisma
-COPY --from=build /app/prisma.config.ts ./prisma.config.ts
+COPY prisma.config.ts ./
+COPY backend/prisma ./backend/prisma
+COPY docker/init-database.mjs docker/seed-demo.mjs ./docker/
 USER node
 STOPSIGNAL SIGTERM
 EXPOSE 4000

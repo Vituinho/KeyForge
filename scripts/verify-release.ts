@@ -7,7 +7,7 @@ function tests(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap(entry => entry.isDirectory()
     ? tests(join(directory, entry.name)) : /\.test\.tsx?$/.test(entry.name) ? [join(directory, entry.name)] : [])
 }
-const unit = ["node_modules/tsx/dist/cli.mjs", "--test", "--test-concurrency=4", "--test-reporter=spec", ...tests("src").sort()]
+const unit = ["node_modules/tsx/dist/cli.mjs", "--test", "--test-concurrency=4", "--test-reporter=spec", ...tests("src").sort(), ...tests("backend").sort()]
 const script = (name: string) => ["node_modules/tsx/dist/cli.mjs", `scripts/${name}.ts`]
 const steps: [string, string[]][] = process.argv.includes("--unit") ? [["unit", unit]] : [
   ["prisma-client", ["node_modules/prisma/build/index.js", "generate"]],
@@ -15,7 +15,7 @@ const steps: [string, string[]][] = process.argv.includes("--unit") ? [["unit", 
   ["progression", script("verify-progression-polish")], ["balance", script("test-balance-profiles")], ["pvp", script("simulate-pvp-battle")],
   ["i18n", script("audit-i18n")], ["audio-assets", script("audit-audio")],
   ["next-types", ["node_modules/next/dist/bin/next", "typegen"]],
-  ["typescript", ["node_modules/typescript/bin/tsc", "--noEmit", "--incremental", "false"]],
+  ["typescript", ["node_modules/typescript/bin/tsc", "--noEmit", "--incremental", "false"]], ["e2e-types", ["node_modules/typescript/bin/tsc", "-p", "e2e"]],
   ["eslint", ["node_modules/eslint/bin/eslint.js"]], ["backend-build", script("build-backend")], ["build", ["node_modules/next/dist/bin/next", "build"]],
   ["security-http", script("verify-security-http")],
 ]

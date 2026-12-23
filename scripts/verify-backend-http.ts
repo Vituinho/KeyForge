@@ -143,7 +143,8 @@ async function verify() {
     unsubscribe?.(); globalThis.fetch = originalFetch; globalThis.WebSocket = originalSocket
     if (previousWsUrl === undefined) delete process.env.NEXT_PUBLIC_BACKEND_WS_URL
     else process.env.NEXT_PUBLIC_BACKEND_WS_URL = previousWsUrl
-    for (const child of children) child.kill()
+    // On POSIX, SIGTERM is delivered for real: an open IPC channel would keep the backend child alive.
+    for (const child of children) { if (child.connected) child.disconnect(); child.kill() }
     await Promise.all(closed.values())
     if (!databaseStopped) database.close()
   }

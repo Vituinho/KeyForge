@@ -1,5 +1,6 @@
 "use client"
 
+import { CAPTURE_INPUT_PROPS, useCoarsePointer } from "@/hooks/useSoftKeyboard"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { ArrowRight, Swords, BookOpen, Target, Keyboard, RotateCcw } from "lucide-react"
@@ -10,6 +11,7 @@ function TypingPreview() {
   const { t } = useI18n()
   const text = t("release.hero.drill")
   const [active, setActive] = useState(false)
+  const softKeyboard = useCoarsePointer()
   const { chars, stats, inputRef, resetAll } = useTypingEngine({ text, enabled: active, statsUpdateIntervalMs: 100 })
   useEffect(() => { resetAll(text) }, [text, resetAll])
   const start = () => { resetAll(text); setActive(true); inputRef.current?.focus({ preventScroll: true }) }
@@ -24,7 +26,7 @@ function TypingPreview() {
       <span className="text-white/50">{t("common.combo")} <strong className="text-orange-300 ml-1 text-lg">{stats.combo}×</strong></span>
     </div>
     <div onClick={() => inputRef.current?.focus()} className="min-h-36 p-4 rounded-xl bg-black/25 border border-white/10 cursor-text">
-      <input ref={inputRef} readOnly aria-label={t("release.hero.preview")} className="absolute opacity-0 w-px h-px" />
+      <input ref={inputRef} readOnly={!softKeyboard} {...CAPTURE_INPUT_PROPS} aria-label={t("release.hero.preview")} className="absolute opacity-0 w-px h-px" />
       <p className="font-mono text-xl sm:text-2xl leading-relaxed break-words select-none">
         {chars.map((char, index) => <span key={index} className={char.state === "correct" ? "text-emerald-300" : char.state === "incorrect" ? "text-red-300 bg-red-400/15" : char.state === "current" && active ? "text-white bg-orange-400/20 border-b-2 border-orange-400" : "text-white/40"}>{char.char}</span>)}
       </p>

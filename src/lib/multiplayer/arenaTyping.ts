@@ -41,6 +41,8 @@ export function applyArenaTypingKey(
     }
   }
   if (Array.from(key).length !== 1 || index >= expected.length) return state
+  // Words advance on their last letter, so the habitual space between words is not a mistake.
+  if (key === " " && index === 0 && expected[0] !== " ") return state
   const correct = isTypingCharacterCorrect(expected[index], key)
   const missedKey = expected[index].toLowerCase()
   const completed = index + 1 === expected.length

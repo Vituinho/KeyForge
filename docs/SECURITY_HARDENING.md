@@ -1,6 +1,6 @@
 # KeyForge security boundaries
 
-The backend migration preserves the validated attempt-based typing, campaign gates, combat/reward balance and local Academy algorithms. The trusted persistence boundary is now the authenticated Node backend and PostgreSQL transactions. Deployment and legacy import procedures are in [BACKEND_DEPLOYMENT.md](BACKEND_DEPLOYMENT.md).
+The backend migration preserves the validated attempt-based typing, campaign gates, combat/reward balance and local Academy algorithms. The trusted persistence boundary is now the authenticated Node backend and PostgreSQL transactions. Running it for other people is covered in [PRODUCTION.md](PRODUCTION.md).
 
 | Operation | Authority and enforcement |
 | --- | --- |
@@ -19,4 +19,4 @@ WebSocket authenticates with a short one-use ticket bound to a current session. 
 
 Local validation uses actual Better Auth requests and PostgreSQL migrations/transactions, HTTP with the compiled backend and Next production build, and authenticated two-account WebSocket sessions. The previous 176 SQL-role/RPC checks have been adapted to applicable HTTP authorization, transaction, account-isolation, replay, inventory, practice/campaign and multiplayer boundaries; retired database API/RPC checks are superseded by having no browser database interface. The current assertion count is recorded in the migration report; it is not a claim that the old SQL suite runs unchanged.
 
-No deployed service has been verified. Staging access controls, TLS/cookies, production roles, networking, backup/restore, account export provenance and container deployment remain explicit gates. No push, deploy or external data modification was performed.
+The local Docker installation is what is tested. A public deployment still needs its own checks of TLS, cookies, client addresses for rate limiting, backups and restore.
