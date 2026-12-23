@@ -30,6 +30,7 @@ import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import { getAllWorlds, getWorldProgress } from "@/data/worlds"
 import { useI18n } from "@/lib/i18n/i18nContext"
+import { useAuth } from "@/lib/auth/authContext"
 
 function formatDate(iso: string, locale: string, unknownText = "Unknown"): string {
   try {
@@ -47,6 +48,8 @@ function formatDate(iso: string, locale: string, unknownText = "Unknown"): strin
 export default function ProfilePage() {
   const { t, locale } = useI18n()
   const { player, updatePlayer, reset } = usePlayer()
+  // Account progress lives on the server, so clearing this browser's copy would not reset it.
+  const { isAuthenticated } = useAuth()
 
   const [usernameInput, setUsernameInput] = useState(player.username)
   const [isEditingUsername, setIsEditingUsername] = useState(false)
@@ -653,26 +656,28 @@ export default function ProfilePage() {
       </div>
 
       {/* Danger Zone: Progress Reset */}
-      <div className="p-6 rounded-3xl border border-red-500/20 bg-red-500/5 backdrop-blur-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h3 className="text-sm font-black text-red-400 flex items-center gap-2">
-            <AlertTriangle size={16} />
-            <span>{t("profile.dangerZone")}</span>
-          </h3>
-          <p className="text-xs text-white/40 mt-1 max-w-md">
-            {t("profile.dangerDesc")}
-          </p>
-        </div>
+      {!isAuthenticated && (
+        <div className="p-6 rounded-3xl border border-red-500/20 bg-red-500/5 backdrop-blur-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-sm font-black text-red-400 flex items-center gap-2">
+              <AlertTriangle size={16} />
+              <span>{t("profile.dangerZone")}</span>
+            </h3>
+            <p className="text-xs text-white/40 mt-1 max-w-md">
+              {t("profile.dangerDesc")}
+            </p>
+          </div>
 
-        <button
-          type="button"
-          onClick={() => setShowResetModal(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:text-red-300 font-black text-xs transition-colors shrink-0"
-        >
-          <Trash2 size={14} />
-          <span>{t("profile.resetBtn")}</span>
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={() => setShowResetModal(true)}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:text-red-300 font-black text-xs transition-colors shrink-0"
+          >
+            <Trash2 size={14} />
+            <span>{t("profile.resetBtn")}</span>
+          </button>
+        </div>
+      )}
 
       {/* Onboarding Modal */}
       <OnboardingModal

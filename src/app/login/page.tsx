@@ -59,6 +59,10 @@ function LoginForm() {
       setStatusNotice(t("auth.loginSuccess"))
       router.push(returnUrl)
     } catch (err: unknown) {
+      if (err instanceof Error && err.message === "TOO_MANY_ATTEMPTS") {
+        setErrorMsg(t("release.tooManyAttempts"))
+        return
+      }
       if (err instanceof Error && (err.message === "AUTH_UNAVAILABLE" || err.message === "EMAIL_CONFIRMATION_REQUIRED")) {
         setErrorMsg(t(err.message === "AUTH_UNAVAILABLE" ? "release.authUnavailable" : "release.confirmEmail"))
         return

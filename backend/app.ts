@@ -32,14 +32,16 @@ export async function createApp(config: BackendConfig) {
     request.headers["x-keyforge-client-ip"] = isIP(suppliedIp) ? suppliedIp : request.ip
     if (!["GET", "HEAD", "OPTIONS"].includes(request.method) && request.headers.origin !== config.frontendOrigin) return reply.code(403).send({ error: "Forbidden origin" })
   })
-  await app.register(rateLimit, { max: 300, timeWindow: 60000, keyGenerator: request => String(request.headers["x-keyforge-client-ip"] ?? request.ip) })
+  // A lobby polls once per second and players behind one address share this budget.
+  await app.register(rateLimit, { max: 1200, timeWindow: 60000, keyGenerator: request => String(request.headers["x-keyforge-client-ip"] ?? request.ip) })
   app.setErrorHandler((error, request, reply) => {
     request.log.error({ err: error }, "Request rejected")
     const { statusCode, code } = error as { statusCode?: number; code?: string }
     const status = statusCode && statusCode >= 400 && statusCode < 500 ? statusCode : code === "P2002" ? 409 : code === "P2025" ? 422 : code?.startsWith("P") || code?.startsWith("ECONN") ? 503 : 422
     reply.code(status).send({ error: "Request could not be verified" })
   })
-  app.get("/health", async (_request, reply) => {
+  // "/health" is for the platform; "/api/health" also proves the frontend proxy reaches the database.
+  for (const url of ["/health", "/api/health"]) app.get(url, { logLevel: "warn" }, async (_request, reply) => {
     try { await db.$queryRaw`SELECT 1`; return { ok: true } }
     catch { return reply.code(503).send({ ok: false }) }
   })
@@ -94,7 +96,13 @@ export async function createApp(config: BackendConfig) {
   })
   app.post("/api/queue", async request => { const { user } = await authenticated(request); return queueAction(db, user.id, request.body) })
   app.get("/api/player", async request => { const { user } = await authenticated(request); return profileOf(await db.player.findUniqueOrThrow({ where: { userId: user.id } })) })
-  app.get("/api/inventory", async request => { const { user } = await authenticated(request); return { ...inventoryOf(await db.player.findUniqueOrThrow({ where: { userId: user.id } })), ownerId: user.id } })
+  app.get("/api/inventory", async request => {
+    const { user } = await authenticated(request)
+    const row = await db.player.findUniqueOrThrow({ where: { userId: user.id } })
+    // Saved keyboard preferences travel with the inventory so another browser can restore them.
+    const { keyboardSettings } = row.preferences as { keyboardSettings?: unknown }
+    return { ...inventoryOf(row), ownerId: user.id, ...(keyboardSettings ? { keyboardSettings } : {}) }
+  })
   app.post("/api/progression", async request => { const { user } = await authenticated(request); return progression(db, user.id, request.body as Record<string, unknown>) })
   app.post("/api/inventory", async request => { const { user } = await authenticated(request); return inventoryAction(db, user.id, request.body) })
   app.patch("/api/preferences", async request => {

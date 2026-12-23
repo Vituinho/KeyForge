@@ -3,9 +3,15 @@ import { getStoredUser } from '@/lib/auth/authService'
 import { CosmeticUnlockResult,KeyboardAccessibilitySettings,PlayerCosmeticsState } from '@/types/cosmetics'
 import { getSkinById } from '@/data/keyboardSkins'
 import { preserveLegacyLocal } from './progressionTrust'
+import { loadKeyboardAccessibilitySettings, saveKeyboardAccessibilitySettings } from './cosmeticsStorage'
 export async function fetchCloudCosmetics(userId:string):Promise<PlayerCosmeticsState|null> {
  if(getStoredUser().id!==userId) return null
- try {const {ownerId,...inventory}=await backend<PlayerCosmeticsState&{ownerId:string}>('inventory');return ownerId===userId?inventory:null} catch {return null}
+ try {
+  const {ownerId,keyboardSettings,...inventory}=await backend<PlayerCosmeticsState&{ownerId:string;keyboardSettings?:Partial<KeyboardAccessibilitySettings>}>('inventory')
+  if(ownerId!==userId) return null
+  if(keyboardSettings) saveKeyboardAccessibilitySettings({...loadKeyboardAccessibilitySettings(),...keyboardSettings})
+  return inventory
+ } catch {return null}
 }
 export async function saveEquippedSkinCloud(_userId:string,skinId:string):Promise<boolean> {
  void _userId;try {await backend('inventory',{action:'equip',skinId});return true} catch {return false}

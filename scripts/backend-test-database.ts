@@ -12,7 +12,7 @@ export function backendTestDatabase() {
   const setupTimeout = process.platform === "win32" ? 180000 : 60000
   const run = (name: string, args: string[]) => execFileSync(bin ? join(bin, name + (process.platform === "win32" ? ".exe" : "")) : name, args, { encoding: "utf8", windowsHide: true, timeout: setupTimeout, stdio: name === "pg_ctl" ? "ignore" : "pipe" })
   run("initdb", ["-D", dir, "-U", "postgres", "-A", "trust", "-E", "UTF8", "--locale=C"])
-  run("pg_ctl", ["-D", dir, "-l", join(dir, "server.log"), "-o", `-h 127.0.0.1 -p ${port}`, "-w", "start"])
+  run("pg_ctl", ["-D", dir, "-l", join(dir, "server.log"), "-o", `-h 127.0.0.1 -p ${port}${process.platform === "win32" ? "" : ` -k ${dir}`}`, "-w", "start"])
   const url = `postgresql://postgres@127.0.0.1:${port}/postgres`
   const close = () => run("pg_ctl", ["-D", dir, "-w", "stop", "-m", "fast"])
   try {

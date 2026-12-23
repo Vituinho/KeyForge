@@ -130,7 +130,7 @@ export function PreBattle({ enemy, onFight }: PreBattleProps) {
           <div className="w-24 h-24 rounded-full bg-gradient-to-br from-violet-500 to-indigo-700 flex items-center justify-center text-3xl font-black mb-4 mx-auto border-2 border-violet-400/50 shadow-[0_0_30px_rgba(139,92,246,0.5)]">
             {player.username[0]?.toUpperCase() ?? "P"}
           </div>
-          <p className="font-black text-base sm:text-xl tracking-wide text-white [overflow-wrap:anywhere]">
+          <p className="font-black text-sm sm:text-xl sm:tracking-wide text-white [overflow-wrap:anywhere]">
             {player.username.toUpperCase()}
           </p>
           <p className="text-sm text-white/40 font-mono">
@@ -146,7 +146,7 @@ export function PreBattle({ enemy, onFight }: PreBattleProps) {
           transition={{ delay: 0.4, duration: 0.4, type: "spring" }}
         >
           <Swords size={32} className="text-white/30 mb-2" />
-          <span className="text-5xl font-black text-white/20 tracking-widest">VS</span>
+          <span className="text-3xl sm:text-5xl font-black text-white/20 tracking-widest">VS</span>
         </motion.div>
 
         {/* Enemy side */}

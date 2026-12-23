@@ -170,7 +170,7 @@ export function OnboardingModal({ isOpen, onClose }: OnboardingModalProps) {
                 </>
               ) : (
                 <>
-                  <span>{t("common.continueMap")}</span>
+                  <span>{t("release.tutorialNext")}</span>
                   <ChevronRight size={16} />
                 </>
               )}

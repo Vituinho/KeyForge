@@ -110,6 +110,7 @@ async function credentialsRequest(path:string,payload:unknown):Promise<AuthUser>
  try {const data=await backend<{user:SessionIdentity}>(path,payload);return storeSessionUser(data.user)}
  catch(error) {
   if(error instanceof BackendError) {
+   if(error.status===429) throw new Error('TOO_MANY_ATTEMPTS')
    if(error.code==='USERNAME_TAKEN') throw new Error('USERNAME_TAKEN')
    if(error.code?.includes('USER_ALREADY_EXISTS')) throw new Error('EMAIL_EXISTS')
    throw new Error(error.status===401||error.status===400||error.status===422?'INVALID_CREDENTIALS':'AUTH_UNAVAILABLE')
