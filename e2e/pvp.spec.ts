@@ -76,8 +76,9 @@ test("quick match pairs two waiting players", async () => {
 })
 
 test("quick match offers a practice bot when nobody is waiting", async () => {
-  await host.page.goto("/multiplayer")
-  await host.page.getByRole("button", { name: "Find Opponent" }).click()
-  await host.page.waitForURL(/arena\?matchId=match_/, { timeout: 30_000 })
-  await expect(host.page.getByTestId("arena-word")).toBeVisible({ timeout: 40_000 })
+  // The paired players above are still in an unfinished match and would be sent back to it.
+  await outsider.page.goto("/multiplayer")
+  await outsider.page.getByRole("button", { name: "Find Opponent" }).click()
+  await outsider.page.waitForURL(/arena\?matchId=match_/, { timeout: 30_000 })
+  await expect(outsider.page.getByTestId("arena-word")).toBeVisible({ timeout: 40_000 })
 })
